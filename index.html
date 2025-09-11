@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AnomaPay Simulator</title>
+    <title>AnomaPay - The Intent-Centric Protocol</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
@@ -23,49 +23,24 @@
         body {
             font-family: 'Poppins', sans-serif;
             color: #FFFFFF;
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             background-color: #000000;
             margin: 0;
             padding: 0;
-            overflow: hidden; /* Mengatur overflow pada body untuk mencegah scroll */
-        }
-
-        .video-background {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: -2; /* Pastikan di paling belakang */
-        }
-
-        #bg-video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        .video-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: -1; /* Di atas video, di bawah konten utama */
         }
 
         #root {
-            position: relative; /* Penting agar z-index bekerja relatif terhadap body */
-            z-index: 1; /* Pastikan konten utama di atas overlay */
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start; /* Mengatur agar header berada di atas */
-            padding-top: 4rem; /* Memberi ruang di atas header */
-            padding-bottom: 4rem; /* Memberi ruang di bawah */
-            overflow-y: auto; /* Mengaktifkan scroll pada root jika konten terlalu panjang */
+            justify-content: flex-start;
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+            background-color: rgba(0, 0, 0, 0.7);
         }
 
         .bg-card { background-color: #1A1A1A; }
@@ -77,24 +52,25 @@
         .text-gray-500 { color: #808080; }
         .text-gray-300 { color: #C0C0C0; }
         .border-gray-700 { border-color: #404040; }
-        .bg-[#34324F] { background-color: #333333; }
+        .bg- id34324F { background-color: #333333; }
+        .btn-green { background-color: #28a745; }
+        .btn-green:hover { background-color: #218838; }
 
         input[type="checkbox"]:checked {
             background-color: #FF0000;
             border-color: transparent;
         }
+
+        /* Aturan untuk tampilan ponsel */
+        @media screen and (max-width: 640px) {
+            body {
+                background-image: none;
+                background-color: #000000; /* Warna solid agar teks tetap terbaca */
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="video-background">
-        <video id="bg-video" autoplay muted loop playsinline>
-            <source src="anom.mp4" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
-    </div>
-
-    <div class="video-overlay"></div>
-
     <div id="root"></div>
 
     <script type="text/babel">
@@ -106,43 +82,71 @@
             'BNB': 1.2,
             'SOL': 5,
             'USDT': 250,
-            'USDC': 150
+            'USDC': 150,
+            'XAN': 0
         };
 
         const initialTransactions = [
-            { id: 1, type: 'received', amount: 50.00, date: '2023-06-15', anonymous: true, coin: 'AVAX' },
-            { id: 2, type: 'sent', amount: 25.75, date: '2023-06-10', anonymous: true, coin: 'AVAX' },
-            { id: 3, type: 'received', amount: 75.25, date: '2023-06-05', anonymous: false, coin: 'ETH' }
+            { id: 1, type: 'sent', amount: 50.00, date: '2023-06-15', anonymous: true, coin: 'AVAX', intent: 'Send 50 AVAX to a friend for dinner.' },
+            { id: 2, type: 'received', amount: 25.75, date: '2023-06-10', anonymous: true, coin: 'AVAX', intent: 'Received payment from a client.' },
+            { id: 3, type: 'sent', amount: 75.25, date: '2023-06-05', anonymous: false, coin: 'ETH', intent: 'Swap 0.02 ETH for USDC to pay a bill.' }
         ];
-
-        const ADDRESS_EXAMPLE = "anoma1qy4j5w7v9p0r2t4x6y8z1a3b5c7d9e0f2h4j6k8l0m2n4o6p8q0";
-        const coinOptions = ['AVAX', 'ETH', 'BNB', 'SOL', 'USDT', 'USDC'];
         
-        // Simulated exchange rates relative to a base currency (e.g., USD)
         const exchangeRates = {
             'AVAX': 25,
             'ETH': 3500,
             'BNB': 600,
             'SOL': 150,
             'USDT': 1,
-            'USDC': 1
+            'USDC': 1,
+            'XAN': 2
         };
 
         const formatBalance = (balance, coin) => {
-            const decimals = (coin.includes('USDT') || coin.includes('USDC')) ? 2 : 4;
+            const decimals = (coin.includes('USDT') || coin.includes('USDC') || coin.includes('ANOMA')) ? 2 : 4;
             return Number(balance).toFixed(decimals);
+        };
+
+        const generateIntentSuggestions = (transactions) => {
+            const suggestions = [];
+            if (transactions.some(t => t.intent.includes('swap'))) {
+                suggestions.push("Swap my ETH for the highest yield.");
+            }
+            if (transactions.some(t => t.intent.includes('dinner'))) {
+                suggestions.push("Pay 25 USDC for dinner with a friend.");
+            }
+            if (transactions.length >= 3) {
+                suggestions.push("Create a dollar-cost averaging plan (DCA) by investing 50 USDT every week into SOL.");
+            }
+            suggestions.push("Allocate 20% of my total balance into stablecoins.");
+            suggestions.push("Request 30 USDT to pay for lunch.");
+            return suggestions;
+        };
+
+        const aiResponses = {
+            'saldo': (balances) => {
+                const totalBalance = Object.entries(balances).reduce((sum, [coin, balance]) => sum + (balance * (exchangeRates[coin] || 1)), 0).toFixed(2);
+                return `Saldo total Anda saat ini adalah $${totalBalance}. Anda memiliki ${formatBalance(balances['AVAX'], 'AVAX')} AVAX, ${formatBalance(balances['ETH'], 'ETH')} ETH, dan ${formatBalance(balances['USDT'], 'USDT')} USDT.`;
+            },
+            'tukar semua avax ke eth': (balances) => {
+                const ethAmount = (balances['AVAX'] * exchangeRates['AVAX']) / exchangeRates['ETH'];
+                return `Jika Anda menukar semua ${formatBalance(balances['AVAX'], 'AVAX')} AVAX Anda, Anda akan mendapatkan sekitar ${ethAmount.toFixed(4)} ETH.`;
+            },
+            'biaya transaksi': (balances) => {
+                return `Saat ini biaya transaksi ETH cenderung tinggi. Kami merekomendasikan menggunakan Solana atau Avalanche untuk biaya yang lebih rendah.`;
+            }
         };
 
         function Header() {
             return (
                 <header className="text-center py-8">
                     <div className="flex justify-center items-center mb-4">
-                        {/* Pastikan gambar logo Anda ada di folder yang benar, atau ganti dengan URL valid */}
+                        {/* Menggunakan logo_anoma.png */}
                         <img src="logo_anoma.png" alt="AnomaPay Logo" className="h-16 w-16 mr-4" /> 
                         <h1 className="text-6xl font-extrabold text-white">AnomaPay</h1>
                     </div>
                     <p className="opacity-70 mt-4 max-w-2xl mx-auto text-white">
-                        A privacy-first payment protocol built for the decentralized world. Securely send and receive digital assets with complete anonymity.
+                        The intent-centric protocol. Simply state your desired outcome, and our network of solvers will find the most optimal way to get it done.
                     </p>
                 </header>
             );
@@ -151,11 +155,12 @@
         function TabNavigation({ activeTab, setActiveTab }) {
             const tabs = [
                 { id: 'home', label: 'Dashboard', icon: 'fas fa-home' },
-                { id: 'transaction', label: 'Transaction', icon: 'fas fa-exchange-alt' },
+                { id: 'intent', label: 'Intent', icon: 'fas fa-magic' },
                 { id: 'history', label: 'History', icon: 'fas fa-history' },
+                { id: 'leaderboard', label: 'Leaderboard', icon: 'fas fa-trophy' },
             ];
             return (
-                <div className="flex bg-card rounded-xl p-1 mb-12 shadow-inner max-w-md mx-auto">
+                <div className="flex bg-card rounded-xl p-1 mb-12 shadow-inner max-w-lg mx-auto">
                     {tabs.map(tab => (
                         <button
                             key={tab.id}
@@ -179,7 +184,7 @@
                     <h2 className="text-6xl font-bold text-white mt-2">$ {totalBalance.toFixed(2)}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
                         {Object.entries(balances).map(([coin, balance]) => (
-                            <div key={coin} className="bg-card rounded-2xl p-6 shadow-xl border border-transparent hover:border-accent transition-colors">
+                            <div key={coin} className="bg-card rounded-2xl p-6 shadow-xl border border-transparent hover:border-accent transition-colors cursor-pointer">
                                 <p className="text-white text-opacity-60">{coin} Balance</p>
                                 <p className="text-3xl font-extrabold text-accent mt-2">
                                     {formatBalance(balance, coin)}
@@ -191,112 +196,106 @@
             );
         }
 
-        function TransactionForm({ sendAmount, setSendAmount, receiveAmount, setReceiveAmount, isAnonymous, setIsAnonymous, processTransaction, copyAddress, balances, selectedSendCoin, setSelectedSendCoin, selectedReceiveCoin, setSelectedReceiveCoin, isProcessing, activeTransactionType, setActiveTransactionType }) {
-            const isSend = activeTransactionType === 'send';
-            const amount = isSend ? sendAmount : receiveAmount;
-            const setAmount = isSend ? setSendAmount : setReceiveAmount;
-            const buttonText = isSend ? 'Send Anonymously' : 'Create Request';
-            const actionIcon = isSend ? 'fas fa-paper-plane' : 'fas fa-download';
-            const disabledCondition = isProcessing || !amount || parseFloat(amount) <= 0 || (isSend && parseFloat(amount) > balances[selectedSendCoin]);
-            const placeholder = `Enter ${isSend ? 'amount to send' : 'amount to receive'}`;
+        function IntentForm({ intentText, setIntentText, processIntent, isProcessing, isAnonymous, setIsAnonymous, schedule, setSchedule, suggestions, setIntentFromSuggestion, privacyLevel, setPrivacyLevel, showQRModal }) {
+            const disabledCondition = isProcessing || !intentText.trim();
+            const placeholder = `e.g., "Send 25 USDT to Agus anonymously" or "Swap 100 AVAX for USDC at the lowest fee"`;
+            const isRequestIntent = intentText.toLowerCase().includes('request') || intentText.toLowerCase().includes('minta');
+
+            const handleSliderChange = (e) => {
+                const newLevel = parseInt(e.target.value);
+                setPrivacyLevel(newLevel);
+                setIsAnonymous(newLevel > 5);
+            };
+            
+            const privacyLabel = privacyLevel > 5 ? 'High Privacy' : 'Low Privacy';
+            const privacyIcon = privacyLevel > 5 ? 'fas fa-shield-alt' : 'fas fa-fingerprint';
 
             return (
                 <div className="animate-fade-in">
-                    <div className="flex justify-center mb-6">
-                        <div className="bg-[#1A1A1A] p-2 rounded-full flex gap-2">
-                            <button
-                                className={`py-2 px-6 rounded-full font-medium transition-colors ${isSend ? 'bg-accent text-white' : 'text-gray-400'}`}
-                                onClick={() => setActiveTransactionType('send')}
-                            >
-                                Send
-                            </button>
-                            <button
-                                className={`py-2 px-6 rounded-full font-medium transition-colors ${!isSend ? 'bg-accent text-white' : 'text-gray-400'}`}
-                                onClick={() => setActiveTransactionType('receive')}
-                            >
-                                Receive
-                            </button>
-                        </div>
-                    </div>
                     <div className="space-y-6">
                         <div>
-                            <label className="block text-gray-400 mb-2">Select Coin</label>
-                            <select
-                                className="w-full bg-card text-white rounded-xl py-3 px-4 border border-gray-700 focus:outline-none focus:border-accent"
-                                value={isSend ? selectedSendCoin : selectedReceiveCoin}
-                                onChange={(e) => isSend ? setSelectedSendCoin(e.target.value) : setSelectedReceiveCoin(e.target.value)}
-                            >
-                                {coinOptions.map(coin => <option key={coin} value={coin}>{coin}</option>)}
-                            </select>
+                            <label className="block text-gray-400 mb-2 font-medium text-lg">Your Intent</label>
+                            <textarea
+                                className="w-full h-32 bg-card text-white rounded-xl py-4 px-4 border border-gray-700 focus:outline-none focus:border-accent resize-none"
+                                placeholder={placeholder}
+                                value={intentText}
+                                onChange={(e) => setIntentText(e.target.value)}
+                            />
                         </div>
-                        <div>
-                            <label className="block text-gray-400 mb-2">Amount</label>
-                            <div className="relative">
+
+                        <div className="mt-4">
+                            <h3 className="text-gray-400 mb-2 font-medium">AI-Powered Intent Suggestions</h3>
+                            <div className="flex flex-wrap gap-2">
+                                {suggestions.map((suggestion, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setIntentFromSuggestion(suggestion)}
+                                        className="bg-[#333333] text-gray-300 text-sm px-3 py-1 rounded-full hover:bg-accent hover:text-white transition-colors"
+                                    >
+                                        {suggestion}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="mt-6">
+                            <label className="block text-gray-400 mb-2 font-medium text-lg">Privacy Level</label>
+                            <div className="flex items-center space-x-4">
+                                <i className="fas fa-fingerprint text-gray-500"></i>
                                 <input
-                                    type="number"
-                                    className="w-full bg-card text-white rounded-xl py-3 pl-4 pr-12 border border-gray-700 focus:outline-none focus:border-accent"
-                                    placeholder={placeholder}
-                                    value={amount}
-                                    onChange={(e) => setAmount(e.target.value)}
+                                    type="range"
+                                    min="1"
+                                    max="10"
+                                    value={privacyLevel}
+                                    onChange={handleSliderChange}
+                                    className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                                    style={{
+                                        background: `linear-gradient(to right, #FF0000 ${privacyLevel * 10}%, #333333 ${privacyLevel * 10}%)`
+                                    }}
                                 />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-accent font-bold">
-                                    {isSend ? selectedSendCoin : selectedReceiveCoin}
+                                <i className="fas fa-shield-alt text-gray-500"></i>
+                                <span className="text-sm font-medium w-24 text-right">
+                                    <i className={`${privacyIcon} text-accent mr-1`}></i> {privacyLabel}
                                 </span>
                             </div>
-                            {isSend && (
-                                <p className="mt-2 text-sm text-gray-500">
-                                    Current balance: {formatBalance(balances[selectedSendCoin], selectedSendCoin)} {selectedSendCoin}
-                                </p>
-                            )}
+                        </div>
+                        
+                        <div className="mt-6">
+                            <label className="block text-gray-400 mb-2 font-medium text-lg">Schedule this Intent</label>
+                            <select
+                                className="w-full bg-card text-white rounded-xl py-3 px-4 border border-gray-700 focus:outline-none focus:border-accent"
+                                value={schedule}
+                                onChange={(e) => setSchedule(e.target.value)}
+                            >
+                                <option value="now">Now (One-time)</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
                         </div>
 
-                        {isSend && (
-                            <div>
-                                <label className="block text-gray-400 mb-2">Recipient</label>
-                                <input
-                                    type="text"
-                                    className="w-full bg-card text-white rounded-xl py-3 px-4 border border-gray-700 focus:outline-none focus:border-accent"
-                                    placeholder="Anonymous address or identity"
-                                />
-                            </div>
-                        )}
-
-                        {!isSend && (
-                            <div>
-                                <label className="block text-gray-400 mb-2">Anonymous Address</label>
-                                <div className="bg-[#1A1A1A] p-4 rounded-xl border border-gray-700 break-words text-sm text-gray-300">
-                                    {ADDRESS_EXAMPLE}
-                                </div>
-                                <button className="mt-2 text-accent font-medium hover:text-white transition-colors" onClick={copyAddress}>
-                                    <i className="fas fa-copy mr-2"></i> Copy Address
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="flex items-center mt-4">
-                            <input
-                                type="checkbox"
-                                id="is-anonymous"
-                                className="mr-3 w-5 h-5 appearance-none rounded-sm border-2 border-gray-500 bg-[#333333] checked:bg-accent checked:border-transparent transition-all"
-                                checked={isAnonymous}
-                                onChange={(e) => setIsAnonymous(e.target.checked)}
-                            />
-                            <label htmlFor="is-anonymous" className="text-gray-300">Anonymous Transaction</label>
+                        <div className="flex space-x-4 mt-8">
+                            <button
+                                className="flex-1 bg-accent py-4 rounded-xl font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                                onClick={processIntent}
+                                disabled={disabledCondition || isRequestIntent}
+                            >
+                                {isProcessing ? (
+                                    <>
+                                        <i className="fas fa-spinner animate-spin-fast mr-2"></i> Resolving Intent...
+                                    </>
+                                ) : (
+                                    <><i className="fas fa-magic mr-2"></i> Resolve Intent</>
+                                )}
+                            </button>
+                            <button
+                                className="flex-1 bg-gray-700 text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-600 transition-colors disabled:opacity-50"
+                                onClick={showQRModal}
+                                disabled={disabledCondition || !isRequestIntent}
+                            >
+                                <i className="fas fa-qrcode mr-2"></i> Generate Stealth QR
+                            </button>
                         </div>
-
-                        <button
-                            className="w-full bg-accent py-4 rounded-xl font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-8"
-                            onClick={() => processTransaction(isSend ? 'send' : 'receive', amount)}
-                            disabled={disabledCondition}
-                        >
-                            {isProcessing ? (
-                                <>
-                                    <i className="fas fa-spinner animate-spin-fast mr-2"></i> Processing...
-                                </>
-                            ) : (
-                                <><i className={`${actionIcon} mr-2`}></i> {buttonText}</>
-                            )}
-                        </button>
                     </div>
                 </div>
             );
@@ -311,27 +310,39 @@
                             <p className="text-center text-gray-500 italic">No transactions yet.</p>
                         ) : (
                             transactions.map(transaction => (
-                                <div key={transaction.id} className="flex justify-between items-center p-4 bg-card rounded-xl border border-gray-700 shadow-md animate-fade-in">
-                                    <div className="flex items-center">
-                                        <div className={`p-3 rounded-full mr-4 ${transaction.type === 'sent' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
-                                            <i className={`fas ${transaction.type === 'sent' ? 'fa-arrow-up' : 'fa-arrow-down'}`}></i>
+                                <div key={transaction.id} className="flex flex-col p-4 bg-card rounded-xl border border-gray-700 shadow-md animate-fade-in">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <div className="flex items-center">
+                                            <div className={`p-3 rounded-full mr-4 ${transaction.type === 'sent' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
+                                                <i className={`fas ${transaction.type === 'sent' ? 'fa-arrow-up' : 'fa-arrow-down'}`}></i>
+                                            </div>
+                                            <div>
+                                                <p className="font-medium text-white">{transaction.type === 'sent' ? 'Sent' : 'Received'}</p>
+                                                <p className="text-sm text-gray-400">{transaction.date}</p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="font-medium text-white">{transaction.type === 'sent' ? 'Sent' : 'Received'}</p>
-                                            <p className="text-sm text-gray-400">{transaction.date}</p>
+                                        <div className="text-right">
+                                            <p className={transaction.type === 'sent' ? 'text-red-400 font-bold' : 'text-green-400 font-bold'}>
+                                                {transaction.type === 'sent' ? '-' : '+'}{formatBalance(transaction.amount, transaction.coin)} {transaction.coin}
+                                            </p>
+                                            <p className="text-sm text-gray-400">
+                                                {transaction.anonymous ? (
+                                                    <span><i className="fas fa-user-secret mr-1"></i> Anonymous</span>
+                                                ) : (
+                                                    <span>Identified</span>
+                                                )}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="text-right">
-                                        <p className={transaction.type === 'sent' ? 'text-red-400 font-bold' : 'text-green-400 font-bold'}>
-                                            {transaction.type === 'sent' ? '-' : '+'}{formatBalance(transaction.amount, transaction.coin)} {transaction.coin}
-                                        </p>
-                                        <p className="text-sm text-gray-400">
-                                            {transaction.anonymous ? (
-                                                <span><i className="fas fa-user-secret mr-1"></i> Anonymous</span>
-                                            ) : (
-                                                <span>Identified</span>
-                                            )}
-                                        </p>
+                                    <div className="mt-2 text-sm text-gray-500 italic">
+                                        Intent: {transaction.intent}
+                                    </div>
+                                    <div className="mt-2">
+                                        {transaction.anonymous ? (
+                                            <span className="text-xs bg-gray-700 text-gray-300 py-1 px-2 rounded-full"><i className="fas fa-certificate text-blue-400 mr-1"></i> Privacy Advocate Badge</span>
+                                        ) : (
+                                            <span className="text-xs bg-gray-700 text-gray-300 py-1 px-2 rounded-full"><i className="fas fa-shield-check text-green-400 mr-1"></i> Trusted Sender Badge</span>
+                                        )}
                                     </div>
                                 </div>
                             ))
@@ -340,27 +351,74 @@
                 </div>
             );
         }
+        
+        function LeaderboardContent({ transactions }) {
+            const getAnonymousTransactions = (txs) => {
+                const counts = {};
+                txs.forEach(tx => {
+                    if (tx.anonymous) {
+                        const user = tx.intent.includes('Agus') ? 'Agus' : 'You';
+                        counts[user] = (counts[user] || 0) + 1;
+                    }
+                });
+                return counts;
+            };
 
-        function ProcessingModal({ isProcessing, processingProgress, activeTransactionType, selectedSendCoin, selectedReceiveCoin, amount }) {
+            const anonymousCounts = getAnonymousTransactions(transactions);
+            const leaderboardData = [
+                { name: 'Satoshi', score: 120, badge: 'Privacy God' },
+                { name: 'Vitalik', score: 85, badge: 'Privacy Advocate' },
+                { name: 'You', score: anonymousCounts['You'] || 0, badge: 'Privacy Enthusiast' },
+                { name: 'Alice', score: 45, badge: 'Trusted Sender' },
+                { name: 'Bob', score: 20, badge: 'Newcomer' },
+            ].sort((a, b) => b.score - a.score);
+
+            return (
+                <div className="animate-fade-in">
+                    <h2 className="text-3xl font-bold mb-6 text-center text-white">Anonymous Payments Leaderboard</h2>
+                    <p className="text-center text-gray-400 italic mb-8">Ranked by number of anonymous transactions.</p>
+                    <div className="space-y-4">
+                        {leaderboardData.map((user, index) => (
+                            <div key={index} className={`flex items-center justify-between p-4 rounded-xl shadow-md transition-all ${user.name === 'You' ? 'bg-accent/20 border border-accent' : 'bg-card border border-gray-700'}`}>
+                                <div className="flex items-center">
+                                    <span className="text-2xl font-bold text-accent mr-4">{index + 1}.</span>
+                                    <div className="flex flex-col">
+                                        <p className="text-lg font-bold">{user.name === 'You' ? 'You' : user.name}</p>
+                                        <span className="text-sm text-gray-400 italic">{user.badge}</span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <p className="font-bold text-white">{user.score} txs</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function ProcessingModal({ isProcessing, processingProgress, intentText, schedule, stepDescription }) {
             if (!isProcessing) return null;
             
             const stageText = [
-                "Encrypting data with ZKP...",
-                "Generating anonymity proofs...",
-                "Broadcasting to Anoma network...",
+                "Analyzing your intent...",
+                "Finding optimal path via solvers...",
+                "Executing atomic transaction...",
                 "Transaction confirmed!"
             ];
-            const transferDetails = activeTransactionType === 'send' ? `Sending ${formatBalance(amount, selectedSendCoin)} ${selectedSendCoin}` : `Requesting ${formatBalance(amount, selectedReceiveCoin)} ${selectedReceiveCoin}`;
-            const transferFromTo = activeTransactionType === 'send' ? `(${selectedSendCoin} -> Recipient)` : `(Recipient -> ${selectedReceiveCoin})`;
+            
+            if (schedule !== 'now') {
+                stageText[2] = "Scheduling intent for future execution...";
+                stageText[3] = "Intent successfully scheduled!";
+            }
 
             return (
                 <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 animate-fade-in">
                     <div className="bg-card border border-accent rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl animate-modal-fade-in">
-                        <h3 className="text-3xl font-bold mb-4 text-center text-accent">Processing...</h3>
-                        <p className="text-gray-400 text-center mb-1 font-medium">{transferDetails}</p>
-                        <p className="text-gray-500 text-center mb-6 text-sm">{transferFromTo}</p>
-                        <p className="text-white text-center mb-6 font-bold">
-                            {processingProgress >= 90 ? stageText[3] : processingProgress >= 60 ? stageText[2] : processingProgress >= 30 ? stageText[1] : stageText[0]}
+                        <h3 className="text-3xl font-bold mb-4 text-center text-accent">Resolving Intent...</h3>
+                        <p className="text-gray-400 text-center mb-1 font-medium italic">"{intentText}"</p>
+                        <p className="text-white text-center mb-6 font-bold mt-4">
+                            {stepDescription}
                         </p>
                         <div className="w-full bg-gray-700 rounded-full h-3 mb-6">
                             <div
@@ -370,22 +428,47 @@
                         </div>
                         <div className="flex justify-between items-center text-center text-sm text-gray-400">
                             <div className="flex flex-col items-center">
-                                <i className={`fas fa-lock text-xl ${processingProgress > 0 ? 'text-accent' : ''}`}></i>
-                                <p className="mt-2">Encryption</p>
+                                <i className={`fas fa-brain text-xl ${processingProgress > 0 ? 'text-accent' : ''}`}></i>
+                                <p className="mt-2">Analysis</p>
                             </div>
                             <div className="flex flex-col items-center">
-                                <i className={`fas fa-user-secret text-xl ${processingProgress >= 30 ? 'text-accent' : ''}`}></i>
-                                <p className="mt-2">Anonymization</p>
+                                <i className={`fas fa-search-location text-xl ${processingProgress >= 30 ? 'text-accent' : ''}`}></i>
+                                <p className="mt-2">Pathfinding</p>
                             </div>
                             <div className="flex flex-col items-center">
                                 <i className={`fas fa-bolt text-xl ${processingProgress >= 60 ? 'text-accent' : ''}`}></i>
-                                <p className="mt-2">Network</p>
+                                <p className="mt-2">Execution</p>
                             </div>
                             <div className="flex flex-col items-center">
                                 <i className={`fas fa-check-circle text-xl ${processingProgress >= 90 ? 'text-accent' : ''}`}></i>
                                 <p className="mt-2">Confirmation</p>
                             </div>
                         </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function QRModal({ intentText, isOpen, onClose }) {
+            if (!isOpen) return null;
+
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(intentText)}`;
+
+            return (
+                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 animate-fade-in">
+                    <div className="bg-card border border-accent rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl animate-modal-fade-in text-center">
+                        <h3 className="text-3xl font-bold mb-4 text-white">Stealth Invoice</h3>
+                        <p className="text-gray-400 mb-6 italic">This QR contains your anonymous request.</p>
+                        <img src={qrCodeUrl} alt="Stealth QR Code" className="mx-auto my-4 w-48 h-48 rounded-lg border-4 border-gray-700 p-2" />
+                        <p className="text-sm text-gray-300 mt-4">
+                            Pindai kode ini untuk membayar <span className="text-accent font-semibold">{intentText}</span> secara anonim.
+                        </p>
+                        <button
+                            className="mt-8 bg-accent py-2 px-6 rounded-xl font-bold hover:bg-red-700 transition-colors"
+                            onClick={onClose}
+                        >
+                            Tutup
+                        </button>
                     </div>
                 </div>
             );
@@ -403,20 +486,108 @@
             );
         }
 
+        function Chatbot({ isOpen, setIsOpen, messages, setMessages, balances }) {
+            const [input, setInput] = useState('');
+            const chatboxRef = useRef(null);
+
+            useEffect(() => {
+                if (chatboxRef.current) {
+                    chatboxRef.current.scrollTop = chatboxRef.current.scrollHeight;
+                }
+            }, [messages, isOpen]);
+
+            const handleSend = () => {
+                if (input.trim() === '') return;
+                const userMessage = { sender: 'user', text: input };
+                setMessages(prev => [...prev, userMessage]);
+
+                const lowerInput = input.toLowerCase();
+                let response = "Maaf, saya tidak mengerti. Coba tanyakan tentang 'saldo', 'biaya transaksi', atau 'rekomendasi'.";
+
+                if (lowerInput.includes('saldo')) {
+                    response = aiResponses['saldo'](balances);
+                } else if (lowerInput.includes('tukar semua avax ke eth')) {
+                    response = aiResponses['tukar semua avax ke eth'](balances);
+                } else if (lowerInput.includes('biaya transaksi') || lowerInput.includes('eth')) {
+                    response = aiResponses['biaya transaksi'](balances);
+                }
+
+                setTimeout(() => {
+                    setMessages(prev => [...prev, { sender: 'ai', text: response }]);
+                }, 1000);
+                setInput('');
+            };
+
+            const handleKeyDown = (e) => {
+                if (e.key === 'Enter') {
+                    handleSend();
+                }
+            };
+
+            return (
+                <>
+                    <button
+                        className="fixed bottom-8 right-8 w-16 h-16 rounded-full bg-accent text-white shadow-lg flex items-center justify-center text-2xl z-40 transition-transform hover:scale-110"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <i className="fas fa-robot"></i>
+                    </button>
+
+                    {isOpen && (
+                        <div className="fixed bottom-28 right-8 w-80 h-96 bg-card rounded-lg shadow-2xl flex flex-col z-50 animate-fade-in border border-gray-700">
+                            <div className="bg-accent text-white p-4 rounded-t-lg flex justify-between items-center">
+                                <h3 className="font-bold">AnomaAI Assistant</h3>
+                                <button onClick={() => setIsOpen(false)} className="text-lg">
+                                    <i className="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={chatboxRef}>
+                                {messages.map((msg, index) => (
+                                    <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                        <div className={`p-3 rounded-xl max-w-[75%] ${msg.sender === 'user' ? 'bg-blue-600' : 'bg-gray-700'}`}>
+                                            <p className="text-sm">{msg.text}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="p-4 border-t border-gray-700">
+                                <input
+                                    type="text"
+                                    className="w-full bg-gray-700 text-white rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-accent"
+                                    placeholder="Ask something..."
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={handleKeyDown}
+                                />
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        }
+
         function App() {
             const [activeTab, setActiveTab] = useState('home');
             const [balances, setBalances] = useState(initialBalances);
             const [transactions, setTransactions] = useState(initialTransactions);
-            const [sendAmount, setSendAmount] = useState('');
-            const [receiveAmount, setReceiveAmount] = useState('');
-            const [isAnonymous, setIsAnonymous] = useState(true);
+            const [intentText, setIntentText] = useState('');
+            const [isAnonymous, setIsAnonymous] = useState(false);
             const [isProcessing, setIsProcessing] = useState(false);
             const [processingProgress, setProcessingProgress] = useState(0);
-            const [selectedSendCoin, setSelectedSendCoin] = useState('AVAX');
-            const [selectedReceiveCoin, setSelectedReceiveCoin] = useState('AVAX');
             const [toast, setToast] = useState({ message: '', icon: '' });
-            const [activeTransactionType, setActiveTransactionType] = useState('send');
+            const [schedule, setSchedule] = useState('now');
+            const [privacyLevel, setPrivacyLevel] = useState(5);
+            const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+            const [messages, setMessages] = useState([{ sender: 'ai', text: 'Hello! I am the AnomaAI assistant. How can I help you today?' }]);
+            const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+
             const timeoutRef = useRef(null);
+            
+            useEffect(() => {
+                setIsAnonymous(privacyLevel > 5);
+            }, [privacyLevel]);
+
+            const intentSuggestions = generateIntentSuggestions(transactions);
 
             const showToast = (message, icon = 'fa-info-circle') => {
                 clearTimeout(timeoutRef.current);
@@ -426,112 +597,172 @@
                 }, 3000);
             };
 
-            const processTransaction = (type, amount) => {
-                const parsedAmount = parseFloat(amount);
-                const sendCoin = selectedSendCoin;
-                const receiveCoin = selectedReceiveCoin;
-                
-                if (type === 'send' && (parsedAmount <= 0 || parsedAmount > balances[sendCoin] || isNaN(parsedAmount))) {
-                    showToast('Invalid amount or insufficient balance!', 'fa-exclamation-triangle');
-                    return;
-                }
-                if (type === 'receive' && (parsedAmount <= 0 || isNaN(parsedAmount))) {
-                    showToast('Invalid amount!', 'fa-exclamation-triangle');
-                    return;
+            const processIntent = async () => {
+                const intents = intentText.split('+').map(i => i.trim());
+                if (intents.length > 1) {
+                    showToast(`Executing ${intents.length} intents in batch mode.`, 'fas fa-layer-group');
                 }
 
-                setIsProcessing(true);
-                setProcessingProgress(0);
+                for (const intent of intents) {
+                    await executeSingleIntent(intent);
+                }
+                setIntentText('');
+            };
 
-                const interval = setInterval(() => {
-                    setProcessingProgress(prev => {
-                        if (prev >= 100) {
+            const executeSingleIntent = (intent) => {
+                return new Promise((resolve) => {
+                    const lowerCaseIntent = intent.toLowerCase();
+                    setIsProcessing(true);
+                    setProcessingProgress(0);
+                    let stepDescription = "Analyzing intent...";
+
+                    const interval = setInterval(() => {
+                        setProcessingProgress(prev => {
+                            if (prev >= 100) {
+                                clearInterval(interval);
+                                setIsProcessing(false);
+                                showToast('Intent resolved and executed successfully!', 'fa-check-circle');
+                                resolve();
+                                return 100;
+                            }
+                            
+                            const newProgress = prev + 10;
+                            if (newProgress >= 30 && newProgress < 60) {
+                                if (lowerCaseIntent.includes('biaya paling murah') || lowerCaseIntent.includes('terbaik')) {
+                                    stepDescription = "Finding optimal route: Comparing DEX fees & speed...";
+                                } else {
+                                    stepDescription = "Finding optimal path via solvers...";
+                                }
+                            } else if (newProgress >= 60 && newProgress < 90) {
+                                stepDescription = "Executing atomic transaction...";
+                            } else if (newProgress >= 90) {
+                                stepDescription = "Transaction confirmed!";
+                            }
+
+                            return newProgress;
+                        });
+                    }, 200);
+
+                    setTimeout(() => {
+                        const intentMatch = lowerCaseIntent.match(/(send|swap|transfer|pay|request|minta)\s+(\d+(\.\d+)?)\s+(\w+)\s*(to|from|for)?\s*(@?[\w\s-]+)?/);
+
+                        if (intentMatch) {
+                            const [_, action, amountStr, __, coin, ___, recipient] = intentMatch;
+                            const parsedAmount = parseFloat(amountStr);
+                            const coinSymbol = coin.toUpperCase();
+
+                            if (action.includes('request') || action.includes('minta')) {
+                                const newTransaction = {
+                                    id: transactions.length + 1,
+                                    type: 'received',
+                                    amount: parsedAmount,
+                                    date: new Date().toISOString().split('T')[0],
+                                    anonymous: true,
+                                    coin: coinSymbol,
+                                    intent: `Received ${parsedAmount} ${coinSymbol} from a friend via Stealth Invoice.`
+                                };
+                                setTransactions(prevTransactions => [newTransaction, ...prevTransactions]);
+                                setBalances(prevBalances => ({
+                                    ...prevBalances,
+                                    [coinSymbol]: (prevBalances[coinSymbol] || 0) + parsedAmount
+                                }));
+                            } else {
+                                if (parsedAmount > (balances[coinSymbol] || 0)) {
+                                    showToast(`Insufficient balance for ${coinSymbol}.`, 'fa-exclamation-triangle');
+                                    clearInterval(interval);
+                                    setIsProcessing(false);
+                                    return;
+                                }
+                                
+                                const newTransaction = {
+                                    id: transactions.length + 1,
+                                    type: 'sent',
+                                    amount: parsedAmount,
+                                    date: new Date().toISOString().split('T')[0],
+                                    anonymous: isAnonymous,
+                                    coin: coinSymbol,
+                                    intent: intent
+                                };
+
+                                setTransactions(prevTransactions => [newTransaction, ...prevTransactions]);
+                                setBalances(prevBalances => {
+                                    const updatedBalances = { ...prevBalances };
+                                    if (action === 'send' || action === 'transfer' || action === 'pay') {
+                                        updatedBalances[coinSymbol] = (updatedBalances[coinSymbol] || 0) - parsedAmount;
+                                    } else if (action === 'swap') {
+                                        const receivedValueUSD = parsedAmount * exchangeRates[coinSymbol];
+                                        const receivedCoin = Object.keys(exchangeRates).find(c => c !== coinSymbol);
+                                        const receivedAmount = receivedValueUSD / exchangeRates[receivedCoin];
+                                        updatedBalances[coinSymbol] = (updatedBalances[coinSymbol] || 0) - parsedAmount;
+                                        updatedBalances[receivedCoin] = (updatedBalances[receivedCoin] || 0) + receivedAmount;
+                                    }
+                                    return updatedBalances;
+                                });
+                            }
+                        } else {
+                            showToast('Invalid intent. Please use a format like "Send 10 AVAX to @username".', 'fa-exclamation-triangle');
                             clearInterval(interval);
                             setIsProcessing(false);
-
-                            const newTransaction = {
-                                id: transactions.length + 1,
-                                type: type,
-                                amount: parsedAmount,
-                                date: new Date().toISOString().split('T')[0],
-                                anonymous: isAnonymous,
-                                coin: type === 'send' ? sendCoin : receiveCoin
-                            };
-
-                            setTransactions(prevTransactions => [newTransaction, ...prevTransactions]);
-                            setBalances(prevBalances => {
-                                const updatedBalances = { ...prevBalances };
-                                if (type === 'send') {
-                                    updatedBalances[sendCoin] -= parsedAmount;
-                                    if (sendCoin !== receiveCoin) {
-                                        const receivedValueUSD = parsedAmount * exchangeRates[sendCoin];
-                                        const receivedAmount = receivedValueUSD / exchangeRates[receiveCoin];
-                                        updatedBalances[receiveCoin] = (updatedBalances[receiveCoin] || 0) + receivedAmount; // Pastikan inisialisasi jika koin baru
-                                    }
-                                } else {
-                                    updatedBalances[receiveCoin] = (updatedBalances[receiveCoin] || 0) + parsedAmount; // Pastikan inisialisasi jika koin baru
-                                }
-                                return updatedBalances;
-                            });
-
-                            setSendAmount('');
-                            setReceiveAmount('');
-                            
-                            showToast(type === 'send' ? 'Payment sent successfully!' : 'Payment request created successfully!', 'fa-check-circle');
-                            
-                            return 100;
                         }
-                        return prev + 10;
-                    });
-                }, 100); // Durasi per step proses
+                    }, 500);
+                });
             };
 
-            const copyAddress = async () => {
-                try {
-                    await navigator.clipboard.writeText(ADDRESS_EXAMPLE);
-                    showToast('Address copied successfully!', 'fa-copy');
-                } catch (err) {
-                    showToast('Failed to copy address.', 'fa-times-circle');
+            const showQRModal = () => {
+                const lowerCaseIntent = intentText.toLowerCase();
+                if (!(lowerCaseIntent.includes('request') || lowerCaseIntent.includes('minta'))) {
+                    showToast('QR code can only be generated for "Request" intents.', 'fa-exclamation-triangle');
+                    return;
                 }
+                setIsQRModalOpen(true);
             };
-            
+
             return (
-                <div className="container mx-auto px-4 py-8 max-w-7xl"> {/* Menambahkan max-w-7xl dan mx-auto */}
+                <div className="container mx-auto px-4 py-8 max-w-7xl">
                     <Header />
                     <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
                     <div className="bg-card p-8 mb-8 rounded-2xl shadow-2xl max-w-2xl mx-auto">
                         {activeTab === 'home' && <HomeContent balances={balances} />}
-                        {activeTab === 'transaction' && (
-                            <TransactionForm
-                                sendAmount={sendAmount}
-                                setSendAmount={setSendAmount}
-                                receiveAmount={receiveAmount}
-                                setReceiveAmount={setReceiveAmount}
+                        {activeTab === 'intent' && (
+                            <IntentForm
+                                intentText={intentText}
+                                setIntentText={setIntentText}
+                                processIntent={processIntent}
+                                isProcessing={isProcessing}
                                 isAnonymous={isAnonymous}
                                 setIsAnonymous={setIsAnonymous}
-                                processTransaction={processTransaction}
-                                copyAddress={copyAddress}
-                                balances={balances}
-                                selectedSendCoin={selectedSendCoin}
-                                setSelectedSendCoin={setSelectedSendCoin}
-                                selectedReceiveCoin={selectedReceiveCoin}
-                                setSelectedReceiveCoin={setSelectedReceiveCoin}
-                                isProcessing={isProcessing}
-                                activeTransactionType={activeTransactionType}
-                                setActiveTransactionType={setActiveTransactionType}
+                                schedule={schedule}
+                                setSchedule={setSchedule}
+                                suggestions={intentSuggestions}
+                                setIntentFromSuggestion={setIntentText}
+                                privacyLevel={privacyLevel}
+                                setPrivacyLevel={setPrivacyLevel}
+                                showQRModal={showQRModal}
                             />
                         )}
                         {activeTab === 'history' && <HistoryList transactions={transactions} />}
+                        {activeTab === 'leaderboard' && <LeaderboardContent transactions={transactions} />}
                     </div>
                     <ProcessingModal 
                         isProcessing={isProcessing} 
                         processingProgress={processingProgress} 
-                        activeTransactionType={activeTransactionType}
-                        selectedSendCoin={selectedSendCoin}
-                        selectedReceiveCoin={selectedReceiveCoin}
-                        amount={activeTransactionType === 'send' ? sendAmount : receiveAmount}
+                        intentText={intentText}
+                        schedule={schedule}
+                        stepDescription={"Resolving intent..."}
+                    />
+                    <QRModal 
+                        intentText={intentText} 
+                        isOpen={isQRModalOpen} 
+                        onClose={() => setIsQRModalOpen(false)} 
                     />
                     <Toast toast={toast} />
+                    <Chatbot 
+                        isOpen={isChatbotOpen} 
+                        setIsOpen={setIsChatbotOpen} 
+                        messages={messages}
+                        setMessages={setMessages}
+                        balances={balances}
+                    />
                 </div>
             );
         }
